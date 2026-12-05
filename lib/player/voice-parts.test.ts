@@ -7,8 +7,11 @@ import { describe, expect, it } from "vitest";
 import { scoreOf } from "@/lib/player/musicxml-score";
 import { voicePartsOf } from "@/lib/player/voice-parts";
 
-/** A note one whole bar long, at MIDI key `key`, in `voice` of its staff. */
-type Note = { key: number; voice: number };
+/**
+ * A note one whole bar long, at MIDI key `key`, in `voice` of its staff,
+ * starting or stopping a slur or tie to the next or previous bar.
+ */
+type Note = { key: number; voice: number; slur?: "start" | "stop"; tie?: "start" | "stop" };
 
 /**
  * A MusicXML score in 4/4 with one staff per entry of `staves`, each with
@@ -42,10 +45,11 @@ const ATTRIBUTES =
 
 const STEPS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
-function note({ key, voice }: Note) {
+function note({ key, voice, slur, tie }: Note) {
   const [step, alter] = STEPS[key % 12].split("");
   const pitch = `<step>${step}</step>${alter ? "<alter>1</alter>" : ""}<octave>${Math.floor(key / 12) - 1}</octave>`;
-  return `<note><pitch>${pitch}</pitch><duration>4</duration><voice>${voice}</voice><type>whole</type></note>`;
+  const notations = `${tie ? `<tied type="${tie}"/>` : ""}${slur ? `<slur type="${slur}" number="${voice}"/>` : ""}`;
+  return `<note><pitch>${pitch}</pitch><duration>4</duration>${tie ? `<tie type="${tie}"/>` : ""}<voice>${voice}</voice><type>whole</type>${notations && `<notations>${notations}</notations>`}</note>`;
 }
 
 /** A staff with two voices for `bars` bars: `upper` over `lower`. */
@@ -62,6 +66,31 @@ function twoVoices(name: string, upper: number, lower: number, bars = 1) {
 function load(staves: { name: string; bars: Note[][] }[]) {
   const settings = new alphaTab.Settings();
   return voicePartsOf(alphaTab, scoreOf(alphaTab, strToU8(musicXml(staves)), settings), settings);
+}
+
+/**
+ * The slurs and ties of each track of `score`, by track index: the key each
+ * starts on, and the track and key it ends on.
+ */
+function linksByTrack(score: alphaTab.model.Score) {
+  return score.tracks.map((track) =>
+    track.staves.flatMap((staff) =>
+      staff.bars.flatMap((bar) =>
+        bar.voices.flatMap((voice) =>
+          voice.beats.flatMap((beat) =>
+            beat.notes.flatMap((note) =>
+              (["slur", "tie"] as const).flatMap((kind) => {
+                const end = kind === "slur" ? note.slurDestination : note.tieDestination;
+                return end
+                  ? [`${kind} ${note.realValue} → track ${end.beat.voice.bar.staff.track.index} ${end.realValue}`]
+                  : [];
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /** The MIDI events alphaTab plays for `score`. */
@@ -159,5 +188,42 @@ describe("voicePartsOf", () => {
     expect(keys).toMatchObject({ "Staff6 1": [77], "Staff6 2": [65] });
     expect(Object.keys(keys).slice(-2)).toEqual(["Staff7", "Staff8"]);
     expect(keys.Staff8?.toSorted()).toEqual([67, 79]);
+  });
+
+  it("keeps each slur and tie within its own track, the drawn staff keeping the file's", () => {
+    const women = {
+      name: "Women",
+      bars: [
+        [
+          { key: 76, voice: 1, slur: "start" as const },
+          { key: 72, voice: 2, tie: "start" as const },
+        ],
+        [
+          { key: 77, voice: 1, slur: "stop" as const },
+          { key: 72, voice: 2, tie: "stop" as const },
+        ],
+      ],
+    };
+
+    expect(linksByTrack(load([women]).score)).toEqual([
+      ["slur 76 → track 0 77", "tie 72 → track 0 72"],
+      ["slur 76 → track 1 77"],
+      ["tie 72 → track 2 72"],
+    ]);
+  });
+
+  it("drops a slur that ends in a bar where the part plays the upper voice", () => {
+    const women = {
+      name: "Women",
+      bars: [
+        [
+          { key: 76, voice: 1, slur: "start" as const },
+          { key: 72, voice: 2 },
+        ],
+        [{ key: 77, voice: 1, slur: "stop" as const }],
+      ],
+    };
+
+    expect(linksByTrack(load([women]).score).slice(1)).toEqual([["slur 76 → track 1 77"], []]);
   });
 });
