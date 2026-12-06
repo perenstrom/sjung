@@ -13,11 +13,14 @@ import { voicePartsOf } from "@/lib/player/voice-parts";
  */
 type Note = { key: number; voice: number; slur?: "start" | "stop"; tie?: "start" | "stop" };
 
+/** A staff named `name`, with the notes of each bar. */
+type Staff = { name: string; bars: Note[][] };
+
 /**
  * A MusicXML score in 4/4 with one staff per entry of `staves`, each with
  * bars of notes in one or more voices.
  */
-function musicXml(staves: { name: string; bars: Note[][] }[]): string {
+function musicXml(staves: Staff[]): string {
   const parts = staves.map((_, index) => `P${index + 1}`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="4.0">
@@ -63,7 +66,7 @@ function twoVoices(name: string, upper: number, lower: number, bars = 1) {
   };
 }
 
-function load(staves: { name: string; bars: Note[][] }[]) {
+function load(staves: Staff[]) {
   const settings = new alphaTab.Settings();
   return voicePartsOf(alphaTab, scoreOf(alphaTab, strToU8(musicXml(staves)), settings), settings);
 }
@@ -79,7 +82,7 @@ function linksByTrack(score: alphaTab.model.Score) {
         bar.voices.flatMap((voice) =>
           voice.beats.flatMap((beat) =>
             beat.notes.flatMap((note) =>
-              (["slur", "tie"] as const).flatMap((kind) => {
+              ["slur", "tie"].flatMap((kind) => {
                 const end = kind === "slur" ? note.slurDestination : note.tieDestination;
                 return end
                   ? [`${kind} ${note.realValue} → track ${end.beat.voice.bar.staff.track.index} ${end.realValue}`]
@@ -127,7 +130,7 @@ function heardKeysByChannel(score: alphaTab.model.Score) {
 }
 
 /** The keys each part plays, by part name, and `others` for keys heard on no part's channel. */
-function keysByPart(staves: { name: string; bars: Note[][] }[]): Record<string, number[] | undefined> {
+function keysByPart(staves: Staff[]): Record<string, number[] | undefined> {
   const { score, parts } = load(staves);
   const keys = heardKeysByChannel(score);
   const channels = parts.map(({ track }) => score.tracks[track].playbackInfo.primaryChannel);
@@ -191,16 +194,16 @@ describe("voicePartsOf", () => {
   });
 
   it("keeps each slur and tie within its own track, the drawn staff keeping the file's", () => {
-    const women = {
+    const women: Staff = {
       name: "Women",
       bars: [
         [
-          { key: 76, voice: 1, slur: "start" as const },
-          { key: 72, voice: 2, tie: "start" as const },
+          { key: 76, voice: 1, slur: "start" },
+          { key: 72, voice: 2, tie: "start" },
         ],
         [
-          { key: 77, voice: 1, slur: "stop" as const },
-          { key: 72, voice: 2, tie: "stop" as const },
+          { key: 77, voice: 1, slur: "stop" },
+          { key: 72, voice: 2, tie: "stop" },
         ],
       ],
     };
@@ -212,18 +215,22 @@ describe("voicePartsOf", () => {
     ]);
   });
 
-  it("drops a slur that ends in a bar where the part plays the upper voice", () => {
-    const women = {
+  it("drops a slur or tie that ends in a bar where the part plays the upper voice", () => {
+    const women: Staff = {
       name: "Women",
       bars: [
         [
-          { key: 76, voice: 1, slur: "start" as const },
+          { key: 76, voice: 1, slur: "start", tie: "start" },
           { key: 72, voice: 2 },
         ],
-        [{ key: 77, voice: 1, slur: "stop" as const }],
+        [{ key: 76, voice: 1, slur: "stop", tie: "stop" }],
       ],
     };
 
-    expect(linksByTrack(load([women]).score).slice(1)).toEqual([["slur 76 → track 1 77"], []]);
+    expect(linksByTrack(load([women]).score)).toEqual([
+      ["slur 76 → track 0 76", "tie 76 → track 0 76"],
+      ["slur 76 → track 1 76", "tie 76 → track 1 76"],
+      [],
+    ]);
   });
 });
