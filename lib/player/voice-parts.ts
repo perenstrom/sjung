@@ -159,9 +159,7 @@ function notesOf(track: Json): Json[] {
   return (track.get("staves") as Json[]).flatMap((staff) =>
     (staff.get("bars") as Json[]).flatMap((bar) =>
       (bar.get("voices") as Json[]).flatMap((voice) =>
-        ((voice.get("beats") as Json[] | undefined) ?? []).flatMap(
-          (beat) => (beat.get("notes") as Json[] | undefined) ?? [],
-        ),
+        beatsIn(voice).flatMap((beat) => (beat.get("notes") as Json[] | undefined) ?? []),
       ),
     ),
   );
@@ -169,9 +167,15 @@ function notesOf(track: Json): Json[] {
 
 /** Whether a voice (in JSON form) has nothing in its bar: no beats, or only empty ones. */
 function isEmpty(voice: Json): boolean {
-  return ((voice.get("beats") as Json[] | undefined) ?? []).every((beat) => beat.get("isempty") === true);
+  return beatsIn(voice).every((beat) => beat.get("isempty") === true);
 }
 
+/** The beats of a voice in JSON form. */
+function beatsIn(voice: Json): Json[] {
+  return (voice.get("beats") as Json[] | undefined) ?? [];
+}
+
+/** Drops every `id` in `value` (in JSON form), at any depth. */
 function withoutIds(value: unknown) {
   if (value instanceof Map) {
     value.delete("id");
