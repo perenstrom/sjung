@@ -62,7 +62,7 @@ export function voicePartsOf(at: AlphaTabModule, score: Score, settings: AlphaTa
 
   const json = at.model.JsonConverter.scoreToJsObject(score) as Json;
   const tracks = json.get("tracks") as Json[];
-  for (const { from, voice, name } of hiddenTracks) tracks.push(voiceTrack(tracks[from], voice, name));
+  for (const { from, voice, name } of hiddenTracks) tracks.push(voiceTrack(at, tracks[from], voice, name));
   const splitScore = at.model.JsonConverter.jsObjectToScore(json, settings);
 
   const silenced = new Set(hiddenTracks.map(({ from }) => from));
@@ -100,11 +100,11 @@ function voicesOf(track: Track): number[] {
 /**
  * A copy of `track` (in JSON form) holding only `voice`, or the upper voice
  * in a bar where `voice` has nothing, named `name`. Without ids, so alphaTab
- * gives its beats and notes new ones.
+ * gives its bars and beats new ones, and its notes linked only to each other
+ * (`withOwnLinks`).
  */
-function voiceTrack(track: Json, voice: number, name: string): Json {
+function voiceTrack(at: AlphaTabModule, track: Json, voice: number, name: string): Json {
   const copy = structuredClone(track);
-  withoutIds(copy);
   for (const staff of copy.get("staves") as Json[]) {
     for (const bar of staff.get("bars") as Json[]) {
       const voices = bar.get("voices") as Json[];
@@ -112,16 +112,70 @@ function voiceTrack(track: Json, voice: number, name: string): Json {
       bar.set("voices", [own && !isEmpty(own) ? own : voices[0]]);
     }
   }
+  const notes = notesOf(copy);
+  const oldIds = notes.map((note) => note.get("id"));
+  withoutIds(copy);
+  withOwnLinks(at, notes, oldIds);
   copy.set("name", name);
   copy.set("shortname", name);
   return copy;
 }
 
-/** Whether a voice (in JSON form) has nothing in its bar: no beats, or only empty ones. */
-function isEmpty(voice: Json): boolean {
-  return ((voice.get("beats") as Json[] | undefined) ?? []).every((beat) => beat.get("isempty") === true);
+/** The fields by which a note (in JSON form) names the note at the other end of a slur, tie, slide or hammer-on. */
+const NOTE_LINKS = [
+  "sluroriginnoteid",
+  "slurdestinationnoteid",
+  "tieoriginnoteid",
+  "tiedestinationnoteid",
+  "slideoriginnoteid",
+  "slidetargetnoteid",
+  "hammerpulloriginnoteid",
+  "hammerpulldestinationnoteid",
+];
+
+/**
+ * Gives copied `notes`, whose ids were `oldIds`, ids of their own and links
+ * them to each other as the notes they were copied from were. alphaTab links
+ * notes by id across the whole score, so a link left as copied would end on
+ * the original note in the drawn track and take it over. A link to a note
+ * that wasn't copied is dropped.
+ */
+function withOwnLinks(at: AlphaTabModule, notes: Json[], oldIds: unknown[]) {
+  // A note alphaTab makes takes the next id it hands out, so no other note has it.
+  const newIds = new Map(oldIds.map((id) => [id, new at.model.Note().id]));
+  notes.forEach((note, index) => {
+    note.set("id", newIds.get(oldIds[index]));
+    for (const link of NOTE_LINKS) {
+      if (!note.has(link)) continue;
+      const linked = newIds.get(note.get(link));
+      if (linked === undefined) note.delete(link);
+      else note.set(link, linked);
+    }
+  });
 }
 
+/** The notes of a track in JSON form. */
+function notesOf(track: Json): Json[] {
+  return (track.get("staves") as Json[]).flatMap((staff) =>
+    (staff.get("bars") as Json[]).flatMap((bar) =>
+      (bar.get("voices") as Json[]).flatMap((voice) =>
+        beatsIn(voice).flatMap((beat) => (beat.get("notes") as Json[] | undefined) ?? []),
+      ),
+    ),
+  );
+}
+
+/** Whether a voice (in JSON form) has nothing in its bar: no beats, or only empty ones. */
+function isEmpty(voice: Json): boolean {
+  return beatsIn(voice).every((beat) => beat.get("isempty") === true);
+}
+
+/** The beats of a voice in JSON form. */
+function beatsIn(voice: Json): Json[] {
+  return (voice.get("beats") as Json[] | undefined) ?? [];
+}
+
+/** Drops every `id` in `value` (in JSON form), at any depth. */
 function withoutIds(value: unknown) {
   if (value instanceof Map) {
     value.delete("id");
