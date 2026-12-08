@@ -40,6 +40,7 @@ const DEFAULT_MESSAGES: Record<GroupAccessDenial, string> = {
   lacksReorderSetLists: "Du har inte behörighet att ändra ordning i gruppens repertoarer",
   lacksManageRunningOrderNotes: "Du har inte behörighet att hantera anteckningar i gruppens repertoarer",
   lacksManageGroupHome: "Du har inte behörighet att ändra gruppens startsida",
+  viewerIsCreator: "Gruppens administratör kan inte lämna gruppen",
   targetIsSelf: "Du kan inte ändra ditt eget medlemskap",
   targetIsCreator: "Gruppens administratör kan inte ändras",
   roleIsHeld: "Du kan inte ändra en roll som du själv har",

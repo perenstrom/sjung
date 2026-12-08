@@ -13,14 +13,18 @@ import {
   requireGroupAccess,
 } from "@/lib/group-access";
 import { getWritableGroupIdForSlug, runGroupMutation } from "@/lib/tenant-group";
-import { setActiveGroupSlugCookie } from "@/lib/active-group-cookie";
+import {
+  clearActiveGroupSlugCookie,
+  getActiveGroupSlugCookie,
+  setActiveGroupSlugCookie,
+} from "@/lib/active-group-cookie";
 import { deleteGroupFiles } from "@/lib/pieces/file-store";
 import * as coverImageStore from "@/lib/groups/cover-image-store";
 import { sortGroupLinks } from "@/lib/groups/group-links";
 import { homeChangedBy } from "@/lib/groups/home-changed";
 import { endMembership } from "@/lib/groups/membership";
 import { lockMembership } from "@/lib/groups/membership-lock";
-import { groupCoverImagePath } from "@/lib/groups/routes";
+import { groupCoverImagePath, groupPath } from "@/lib/groups/routes";
 import {
   findGroupInvitations,
   inviteToGroup,
@@ -40,6 +44,7 @@ import {
 } from "@/lib/schemas/groups";
 import { parseCoverImageStoragePathFromFormData, parseCoverImageUploadFromFormData } from "@/lib/schemas/cover-image";
 import {
+  revalidateAppAndMyGroupsRoutes,
   revalidateAppAndMyGroupsWithGroupRoute,
   revalidateGroupHomeRoute,
   revalidateGroupMembersRoutes,
@@ -52,6 +57,7 @@ export async function getGroups() {
     ...access.group,
     canViewMembers: access.can("viewMembers"),
     canManageGroup: access.can("manageGroup"),
+    canLeave: access.can("leaveGroup"),
   }));
 }
 
@@ -423,6 +429,35 @@ export async function removeMemberFromGroup(formData: FormData) {
       revalidateGroupMembersRoutes(groupSlug);
     },
   );
+}
+
+/**
+ * "Lämna grupp" on Mitt konto: Leaving a Group. Lands the User on the Home of
+ * their Default group, or of another of their Groups if they just left it,
+ * and on the app hub when they have no Group left.
+ */
+export async function leaveGroup(formData: FormData) {
+  const groupSlug = parseGroupSlugFromFormData(formData);
+
+  await runGroupMutation(
+    groupSlug,
+    async ({ access }) => access.require("leaveGroup"),
+    async ({ userId, groupId }) => {
+      await endMembership(userId, groupId);
+      revalidateGroupMembersRoutes(groupSlug);
+      revalidateAppAndMyGroupsRoutes();
+    },
+  );
+
+  const remaining = await listGroupAccess();
+  if (remaining.length === 0) {
+    await clearActiveGroupSlugCookie();
+    redirect("/app");
+  }
+  const defaultSlug = await getActiveGroupSlugCookie();
+  const next = remaining.find(({ group }) => group.slug === defaultSlug) ?? remaining[0];
+  await setActiveGroupSlugCookie(next.group.slug);
+  redirect(groupPath(next.group.slug));
 }
 
 /**

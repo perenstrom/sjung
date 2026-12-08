@@ -13,6 +13,7 @@ import {
   groupSettingsPath,
 } from "@/lib/groups/routes";
 import { pieceHref } from "@/lib/pieces/href";
+import { ACCOUNT_PATH } from "@/lib/account/routes";
 
 /** Alla noter: the page listing the Group's Pieces. */
 export function revalidateGroupPiecesRoute(groupSlug: string) {
@@ -90,9 +91,11 @@ export function revalidateDeletedPiecePages(groupSlug: string, pages: PiecePages
   }
 }
 
+/** The app hub and the pages listing the User's Groups: Mina grupper and Mitt konto. */
 export function revalidateAppAndMyGroupsRoutes() {
   revalidatePath("/app");
   revalidatePath(MY_GROUPS_PATH);
+  revalidatePath(ACCOUNT_PATH);
 }
 
 /** Also refreshes the Group's Home, Repertoarer and Gruppinställningar, which show its name. */
