@@ -25,7 +25,6 @@ export function OpenGroupLink({ slug, name }: { slug: string; name: string }) {
           const error = await switchGroup(slug, {
             setActiveGroup,
             navigate: (href) => router.push(href),
-            onSwitched: () => {},
           });
           if (error) {
             toast.error(error);

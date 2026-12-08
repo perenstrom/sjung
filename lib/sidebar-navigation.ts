@@ -68,7 +68,7 @@ export function closeMobileSidebar({ isMobile, setOpenMobile }: MobileSidebar) {
 type SwitchGroupDeps = {
   setActiveGroup: (slug: string) => Promise<void>;
   navigate: (href: string) => void;
-  onSwitched: () => void;
+  onSwitched?: () => void;
 };
 
 /**
@@ -85,6 +85,6 @@ export async function switchGroup(
     return getThrownMessage(err, "Kunde inte byta grupp");
   }
   navigate(groupPath(slug));
-  onSwitched();
+  onSwitched?.();
   return null;
 }
