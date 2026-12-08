@@ -18,6 +18,7 @@ import { deleteGroupFiles } from "@/lib/pieces/file-store";
 import * as coverImageStore from "@/lib/groups/cover-image-store";
 import { sortGroupLinks } from "@/lib/groups/group-links";
 import { homeChangedBy } from "@/lib/groups/home-changed";
+import { endMembership } from "@/lib/groups/membership";
 import { lockMembership } from "@/lib/groups/membership-lock";
 import { groupCoverImagePath } from "@/lib/groups/routes";
 import {
@@ -417,14 +418,7 @@ export async function removeMemberFromGroup(formData: FormData) {
         throw new Error("Kan inte ta bort sista medlemmen i gruppen");
       }
 
-      await prisma.usersToGroups.delete({
-        where: {
-          userId_groupId: {
-            userId: memberUserId,
-            groupId,
-          },
-        },
-      });
+      await endMembership(memberUserId, groupId);
 
       revalidateGroupMembersRoutes(groupSlug);
     },
