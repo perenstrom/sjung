@@ -42,6 +42,10 @@ _Avoid_: User (the account itself, group-independent).
 A pending offer for one email address to become a Member of one Group, made by a Member holding `MANAGE_MEMBERS`. It is the only way to add someone to a Group — existing Users must accept too. Bound to the invited address: only a User with that email can accept it. Single-use and time-limited; re-inviting the same address replaces the pending Invitation, and it can be revoked but not declined. Grants no Claims and no Roles — those are given after joining. Accepting proves control of the address, so it also makes the User a Verified user. Swedish UI: _Inbjudan_.
 _Avoid_: Invite (as a noun), Pending member — an Invitation is not a membership yet. Group manager — there is no such role; any Member holding `MANAGE_MEMBERS` can invite.
 
+**Leaving a Group**:
+A Member ending their own membership of one Group, without anyone else's say. They lose their Claims, Roles and Sign-ups, and their Group content stays with the Group; coming back takes a new Invitation. The Creator can't leave their Group, only delete it. Swedish UI: _Lämna grupp_.
+_Avoid_: Unsubscribe, Remove myself — removing is what a Member holding `MANAGE_MEMBERS` does to someone else.
+
 **Default group**:
 The Group a User lands in when opening the app, on its Home — whichever Group they last switched to. Belongs to the User, not to the browser or the login session, so it survives logging out.
 _Avoid_: Active group, Current group.
@@ -49,6 +53,10 @@ _Avoid_: Active group, Current group.
 **Home**:
 A Group's start page: what every Member sees first when they open that Group, showing its Cover image, Group description and Group links, its newest Notices and pointing them at the Group's Current Set lists. Headed by the Group's name. The same for every Member, except which Notices are unread. Swedish UI: _Hem_ (what the sidebar link to it says, marked while any of the Group's Notices is unread).
 _Avoid_: Dashboard, Overview — both read as the Operators' Group overview; Start page.
+
+**Group settings**:
+The page where the Creator renames or deletes their Group, reached from inside that Group. Only the Creator sees it. Swedish UI: _Gruppinställningar_.
+_Avoid_: Admin page, Group admin — administration of Members, Home and Notices lives on their own pages.
 
 **Cover image**:
 A Group's single, optional wide picture shown at the top of Home for its Members, for atmosphere; it isn't the Group's identity and appears nowhere else. Only the Creator and Members holding `MANAGE_GROUP_HOME` can add, replace or remove it; `MANAGE_CONTENT` does not cover it. Changing it counts as a change to the Group's content, but the Group overview never shows it. Only Members can load it. Swedish UI: _Omslagsbild_ (_Lägg till omslagsbild_, _Byt omslagsbild_, _Ta bort omslagsbild_ for the actions).
@@ -63,11 +71,11 @@ One of the Group's standing places outside Sjung (its Facebook group, shared cal
 _Avoid_: Link (that is a Piece's), Bookmark, Shortcut.
 
 **Notice**:
-Dated, one-way news from the people running a Group to its Members (a moved rehearsal, scores to bring), with a title and a Markdown body, shown with when it was published and who published it. The newest three appear on Home beside the Current Set lists, which lead to the Group's own list of all of them. Saving one publishes it at once, with no drafts. Only the Creator and Members holding `MANAGE_NOTICES` can publish, edit and delete them, whoever wrote them; an edited Notice keeps its publishing date and shows that it was changed. Each Member has read or not read each Notice on its own: it becomes read when they open it, or when they mark all of them as read at once, and an edit never makes it unread again. _Mina grupper_ marks each Group with an unread Notice. Notices published before someone became a Member count as already read. Changing one counts as a change to the Group's content, but the Group overview never shows them. Members can't reply to one. Unrelated to an Announcement, which is about Sjung itself and never addressed to a Group. Swedish UI: _Anslag_ (_Nytt anslag_ for the action, _Ändrad_ on an edited one).
+Dated, one-way news from the people running a Group to its Members (a moved rehearsal, scores to bring), with a title and a Markdown body, shown with when it was published and who published it. The newest three appear on Home beside the Current Set lists, which lead to the Group's own list of all of them. Saving one publishes it at once, with no drafts. Only the Creator and Members holding `MANAGE_NOTICES` can publish, edit and delete them, whoever wrote them; an edited Notice keeps its publishing date and shows that it was changed. Each Member has read or not read each Notice on its own: it becomes read when they open it, or when they mark all of them as read at once, and an edit never makes it unread again. The Group switcher marks each other Group with an unread Notice. Notices published before someone became a Member count as already read. Changing one counts as a change to the Group's content, but the Group overview never shows them. Members can't reply to one. Unrelated to an Announcement, which is about Sjung itself and never addressed to a Group. Swedish UI: _Anslag_ (_Nytt anslag_ for the action, _Ändrad_ on an edited one).
 _Avoid_: Announcement (Sjung's own news), Post, Message, Notification, Group news — _Nyheter_ is the Announcements', _Notiser_ reads as push notifications.
 
 **Creator**:
-The single User who created a Group. Structurally special, not a Claim: the only privilege that can never be granted or revoked by anyone, including the holder — determined by matching the Group's stored creator id, not by a membership record. Creator implicitly holds every Claim and is the only member who can rename or delete the Group itself. See ADR-0001 (superseded), ADR-0002. Swedish UI: _Administratör_ — a UI label only; in English and in code it stays Creator.
+The single User who created a Group. Structurally special, not a Claim: the only privilege that can never be granted or revoked by anyone, including the holder — determined by matching the Group's stored creator id, not by a membership record. Creator implicitly holds every Claim and is the only member who can rename or delete the Group itself, and the only one who can't leave it. See ADR-0001 (superseded), ADR-0002. Swedish UI: _Administratör_ — a UI label only; in English and in code it stays Creator.
 _Avoid_: Admin, Owner, Role — Creator status is never a Role, and the Creator holds none.
 
 **Claim**:
