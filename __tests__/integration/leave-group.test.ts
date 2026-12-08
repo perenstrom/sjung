@@ -60,15 +60,6 @@ describe("leaveGroup", () => {
     expect(await isMember(creator.id, group.id)).toBe(true);
   });
 
-  it("refuses a User who isn't a Member", async () => {
-    const { group, nonMember } = await createAccessScenario();
-    actAs(nonMember.id);
-
-    await expect(leaveGroup(formData({ groupSlug: group.slug }))).rejects.toThrow(
-      "Ogiltig grupp eller saknad behörighet",
-    );
-  });
-
   it("sends the User to the Home of another of their Groups, which becomes their Default group", async () => {
     const { group, member } = await createAccessScenario();
     const other = await createGroup();

@@ -41,6 +41,7 @@ type Expected = {
   viewMembers: boolean;
   manageMembers: boolean;
   manageGroup: boolean;
+  leaveGroup: boolean;
   removeOtherMember: boolean;
   removeCreator: boolean;
   removeSelf: boolean;
@@ -57,6 +58,7 @@ const NOTHING: Expected = {
   viewMembers: false,
   manageMembers: false,
   manageGroup: false,
+  leaveGroup: false,
   removeOtherMember: false,
   removeCreator: false,
   removeSelf: false,
@@ -65,16 +67,19 @@ const NOTHING: Expected = {
   changeOwnClaims: false,
 };
 
+/** What every Member but the Creator may do without any Claim. */
+const MEMBER: Expected = { ...NOTHING, leaveGroup: true };
+
 describe("Group access by Member kind", () => {
   it.each<[MemberKind, Expected]>([
     ["non-Member", NOTHING],
-    ["plain Member", NOTHING],
-    ["MANAGE_CONTENT", { ...NOTHING, manageContent: true }],
-    ["MANAGE_MEMBERS", { ...NOTHING, viewMembers: true, manageMembers: true, removeOtherMember: true }],
-    ["MANAGE_MEMBER_AUTHORIZATION", { ...NOTHING, viewMembers: true, changeOtherMemberClaims: true }],
-    ["REORDER_SET_LISTS", { ...NOTHING, reorderSetLists: true }],
-    ["MANAGE_RUNNING_ORDER_NOTES", { ...NOTHING, manageRunningOrderNotes: true }],
-    ["MANAGE_GROUP_HOME", { ...NOTHING, manageGroupHome: true }],
+    ["plain Member", MEMBER],
+    ["MANAGE_CONTENT", { ...MEMBER, manageContent: true }],
+    ["MANAGE_MEMBERS", { ...MEMBER, viewMembers: true, manageMembers: true, removeOtherMember: true }],
+    ["MANAGE_MEMBER_AUTHORIZATION", { ...MEMBER, viewMembers: true, changeOtherMemberClaims: true }],
+    ["REORDER_SET_LISTS", { ...MEMBER, reorderSetLists: true }],
+    ["MANAGE_RUNNING_ORDER_NOTES", { ...MEMBER, manageRunningOrderNotes: true }],
+    ["MANAGE_GROUP_HOME", { ...MEMBER, manageGroupHome: true }],
     [
       "Creator",
       {
@@ -110,6 +115,7 @@ describe("Group access by Member kind", () => {
         viewMembers: can("viewMembers"),
         manageMembers: can("manageMembers"),
         manageGroup: can("manageGroup"),
+        leaveGroup: can("leaveGroup"),
         removeOtherMember: can(removeMember(target.id)),
         removeCreator: can(removeMember(creator.id)),
         removeSelf: can(removeMember(viewer.id)),
