@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/require-user";
 import { isReservedGroupSlug, slugifyGroupName } from "@/lib/group-slug";
@@ -142,6 +143,15 @@ export async function deleteGroup(formData: FormData) {
       revalidateAppAndMyGroupsWithGroupRoute(groupSlug);
     },
   );
+}
+
+/**
+ * Gruppinställningar's delete: {@link deleteGroup}, then off to the app hub,
+ * which sends the Creator on as for any User whose Default group is gone.
+ */
+export async function deleteGroupAndLeave(formData: FormData) {
+  await deleteGroup(formData);
+  redirect("/app");
 }
 
 /** A Group link as Home lists it. */

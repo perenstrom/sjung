@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { useControllableOpen } from "@/hooks/use-controllable-open";
-import { deleteGroup } from "@/app/actions/groups";
+import { deleteGroup, deleteGroupAndLeave } from "@/app/actions/groups";
 import { getThrownMessage } from "@/lib/getThrownMessage";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,10 +24,13 @@ type GroupRow = {
 
 export function DeleteGroupDialog({
   group,
+  leaveAfterDelete = false,
   open: openControlled,
   onOpenChange: onOpenChangeExternal,
 }: {
   group: GroupRow;
+  /** Leave for the app hub once the Group is gone: set it on the Group's own pages, which go with it. */
+  leaveAfterDelete?: boolean;
   /** Pass to open it from elsewhere, e.g. a menu item; it then renders no trigger button. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -40,9 +44,11 @@ export function DeleteGroupDialog({
 
   async function handleSubmit(formData: FormData) {
     try {
-      await deleteGroup(formData);
+      await (leaveAfterDelete ? deleteGroupAndLeave : deleteGroup)(formData);
       setOpen(false);
     } catch (err) {
+      // deleteGroupAndLeave ends in a redirect, which Next rejects with; let it through to navigate.
+      unstable_rethrow(err);
       setError(getThrownMessage(err, "Kunde inte ta bort grupp"));
     }
   }

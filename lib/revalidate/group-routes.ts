@@ -10,6 +10,7 @@ import {
   groupPiecesPath,
   groupSetListPath,
   groupSetListsPath,
+  groupSettingsPath,
 } from "@/lib/groups/routes";
 import { pieceHref } from "@/lib/pieces/href";
 
@@ -94,9 +95,10 @@ export function revalidateAppAndMyGroupsRoutes() {
   revalidatePath(MY_GROUPS_PATH);
 }
 
-/** Also refreshes the Group's Home and Repertoarer, which show its name. */
+/** Also refreshes the Group's Home, Repertoarer and Gruppinställningar, which show its name. */
 export function revalidateAppAndMyGroupsWithGroupRoute(groupSlug: string) {
   revalidateAppAndMyGroupsRoutes();
   revalidateGroupHomeRoute(groupSlug);
   revalidatePath(groupSetListsPath(groupSlug));
+  revalidatePath(groupSettingsPath(groupSlug));
 }

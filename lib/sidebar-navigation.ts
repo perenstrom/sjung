@@ -1,8 +1,15 @@
 import { getThrownMessage } from "@/lib/getThrownMessage";
-import { groupMembersPath, groupPath, groupPeoplePath, groupPiecesPath, groupSetListsPath } from "@/lib/groups/routes";
+import {
+  groupMembersPath,
+  groupPath,
+  groupPeoplePath,
+  groupPiecesPath,
+  groupSetListsPath,
+  groupSettingsPath,
+} from "@/lib/groups/routes";
 
 export type GroupNavItem = {
-  key: "home" | "setLists" | "pieces" | "people" | "members";
+  key: "home" | "setLists" | "pieces" | "people" | "members" | "settings";
   label: string;
   /** `null` when there is no active group: the item shows disabled. */
   href: string | null;
@@ -10,14 +17,17 @@ export type GroupNavItem = {
 
 /**
  * The sidebar's links into the active group, in order. Hem, the group's Home,
- * comes first; Medlemmar only shows to those who can open the members page.
+ * comes first; Medlemmar only shows to those who can open the members page,
+ * and Gruppinställningar, last, only to the Creator.
  */
 export function groupNavItems({
   groupSlug,
   canViewMembers,
+  canManageGroup,
 }: {
   groupSlug: string | null;
   canViewMembers: boolean;
+  canManageGroup: boolean;
 }): GroupNavItem[] {
   const href = (path: (slug: string) => string) => (groupSlug ? path(groupSlug) : null);
   const items: GroupNavItem[] = [
@@ -28,6 +38,9 @@ export function groupNavItems({
   ];
   if (groupSlug && canViewMembers) {
     items.push({ key: "members", label: "Medlemmar", href: groupMembersPath(groupSlug) });
+  }
+  if (groupSlug && canManageGroup) {
+    items.push({ key: "settings", label: "Gruppinställningar", href: groupSettingsPath(groupSlug) });
   }
   return items;
 }
