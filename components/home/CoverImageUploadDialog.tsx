@@ -89,7 +89,7 @@ export function CoverImageUploadDialog({ groupSlug, replacing = false }: { group
           {chosen ? <CoverImageFrame src={chosen.previewUrl} className="rounded-lg" /> : null}
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
         </div>
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter>
           <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={isSaving}>
             Avbryt
           </Button>

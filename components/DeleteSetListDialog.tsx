@@ -80,7 +80,7 @@ export function DeleteSetListDialog({
           <input type="hidden" name="groupSlug" value={groupSlug} />
           <input type="hidden" name="setListId" value={setList.id} />
           {error ? <p className="mb-3 text-sm text-destructive">{error}</p> : null}
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Avbryt
             </Button>
