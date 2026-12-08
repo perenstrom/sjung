@@ -53,7 +53,7 @@ describe("switchGroup", () => {
 
 describe("groupNavItems", () => {
   it("lists Hem first, then Repertoarer, Alla noter, Upphovspersoner and Medlemmar", () => {
-    expect(groupNavItems({ groupSlug: "kor", canViewMembers: true })).toEqual([
+    expect(groupNavItems({ groupSlug: "kor", canViewMembers: true, canManageGroup: false })).toEqual([
       { key: "home", label: "Hem", href: "/app/kor" },
       { key: "setLists", label: "Repertoarer", href: "/app/kor/setlists" },
       { key: "pieces", label: "Alla noter", href: "/app/kor/pieces" },
@@ -63,16 +63,21 @@ describe("groupNavItems", () => {
   });
 
   it("leaves out Medlemmar for those who can't open the members page", () => {
-    expect(groupNavItems({ groupSlug: "kor", canViewMembers: false }).map((item) => item.label)).toEqual([
-      "Hem",
-      "Repertoarer",
-      "Alla noter",
-      "Upphovspersoner",
-    ]);
+    expect(
+      groupNavItems({ groupSlug: "kor", canViewMembers: false, canManageGroup: false }).map((item) => item.label),
+    ).toEqual(["Hem", "Repertoarer", "Alla noter", "Upphovspersoner"]);
+  });
+
+  it("ends with Gruppinställningar for the Creator only", () => {
+    expect(groupNavItems({ groupSlug: "kor", canViewMembers: true, canManageGroup: true }).at(-1)).toEqual({
+      key: "settings",
+      label: "Gruppinställningar",
+      href: "/app/kor/settings",
+    });
   });
 
   it("disables the items when there is no active group", () => {
-    expect(groupNavItems({ groupSlug: null, canViewMembers: false })).toEqual([
+    expect(groupNavItems({ groupSlug: null, canViewMembers: false, canManageGroup: false })).toEqual([
       { key: "home", label: "Hem", href: null },
       { key: "setLists", label: "Repertoarer", href: null },
       { key: "pieces", label: "Alla noter", href: null },

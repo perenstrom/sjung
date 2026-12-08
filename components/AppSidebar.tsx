@@ -27,6 +27,7 @@ import {
   Music,
   Newspaper,
   ScrollText,
+  Settings,
   ShieldCheck,
   UserPlus,
   Users,
@@ -50,9 +51,10 @@ const navItemIcons: Record<GroupNavItem["key"], ReactNode> = {
   pieces: <Music />,
   people: <Users />,
   members: <UserPlus />,
+  settings: <Settings />,
 };
 
-type GroupOption = SwitchableGroup & { canViewMembers: boolean };
+type GroupOption = SwitchableGroup & { canViewMembers: boolean; canManageGroup: boolean };
 
 function tenantSlugFromPathname(pathname: string): string | null {
   const parts = pathname.split("/").filter(Boolean);
@@ -146,6 +148,7 @@ export function AppSidebar({
   const navItems = groupNavItems({
     groupSlug: currentGroupSlug || null,
     canViewMembers: currentGroup?.canViewMembers ?? false,
+    canManageGroup: currentGroup?.canManageGroup ?? false,
   });
   const groupsHref = MY_GROUPS_PATH;
 

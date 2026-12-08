@@ -36,6 +36,11 @@ export function groupMembersPath(groupSlug: string): string {
   return `${groupPath(groupSlug)}/members`;
 }
 
+/** Gruppinställningar: where the Creator renames or deletes the Group. */
+export function groupSettingsPath(groupSlug: string): string {
+  return `${groupPath(groupSlug)}/settings`;
+}
+
 /**
  * Home's Cover image: a route that sends a Member on to a short-lived signed
  * URL. `version` changes when the image is replaced, so a browser never

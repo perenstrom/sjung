@@ -14,10 +14,13 @@ type GroupRow = {
 
 export function EditGroupDialog({
   group,
+  triggerLabel = "Redigera",
   open,
   onOpenChange,
 }: {
   group: GroupRow;
+  /** The trigger button's text. */
+  triggerLabel?: string;
   /** Pass to open it from elsewhere, e.g. a menu item; it then renders no trigger button. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -27,7 +30,7 @@ export function EditGroupDialog({
       {open === undefined ? (
         <EntityFormDialog.Trigger asChild>
           <Button variant="outline" size="sm">
-            Redigera
+            {triggerLabel}
           </Button>
         </EntityFormDialog.Trigger>
       ) : null}
