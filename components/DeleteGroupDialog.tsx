@@ -47,6 +47,7 @@ export function DeleteGroupDialog({
       await (leaveAfterDelete ? deleteGroupAndLeave : deleteGroup)(formData);
       setOpen(false);
     } catch (err) {
+      // deleteGroupAndLeave ends in a redirect, which Next rejects with; let it through to navigate.
       unstable_rethrow(err);
       setError(getThrownMessage(err, "Kunde inte ta bort grupp"));
     }

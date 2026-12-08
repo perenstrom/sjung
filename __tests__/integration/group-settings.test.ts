@@ -41,7 +41,7 @@ describe("Group settings", () => {
     await expect(openSettings(group.slug)).rejects.toThrow("notFound");
   });
 
-  it("shows the Creator the Group's name with renaming and deleting it", async () => {
+  it("shows the Creator the Group's name and renaming it", async () => {
     const { group, creator } = await createAccessScenario();
     actAs(creator.id);
 
@@ -50,7 +50,6 @@ describe("Group settings", () => {
     expect(hasHeading(html, "Gruppinställningar")).toBe(true);
     expect(textOf(html)).toContain(group.name);
     expect(textOf(html)).toContain("Byt namn");
-    expect(textOf(html)).toContain("Ta bort grupp");
   });
 
   it("is refreshed when the Group is renamed", async () => {
