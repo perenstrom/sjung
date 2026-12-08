@@ -106,7 +106,7 @@ export function GroupMemberClaimsDialog({
             notes={roleNotes}
           />
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter>
             <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={isPending}>
               Avbryt
             </Button>

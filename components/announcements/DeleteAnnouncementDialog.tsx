@@ -62,7 +62,7 @@ export function DeleteAnnouncementDialog({ announcement }: { announcement: { id:
         <form action={handleSubmit}>
           <input type="hidden" name="id" value={announcement.id} />
           {error ? <p className="mb-3 text-sm text-destructive">{error}</p> : null}
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Avbryt
             </Button>
