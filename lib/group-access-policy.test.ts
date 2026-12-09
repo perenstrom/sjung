@@ -42,6 +42,7 @@ describe("groupAccessDenial", () => {
     ["plain Member: manageGroupHome", facts("plain"), "manageGroupHome", "lacksManageGroupHome"],
     ["plain Member: viewMembers", facts("plain"), "viewMembers", "lacksManageMembers"],
     ["plain Member: removeMember(other)", facts("plain"), removeMember(OTHER), "lacksManageMembers"],
+    ["plain Member: leaveGroup", facts("plain"), "leaveGroup", null],
     [
       "plain Member: changeMemberClaims(other)",
       facts("plain"),
@@ -215,6 +216,7 @@ describe("groupAccessDenial", () => {
     ["both Claims: manageMembers", facts("both"), "manageMembers", null],
     ["both Claims: manageContent", facts("both"), "manageContent", null],
     ["both Claims: manageGroup", facts("both"), "manageGroup", "lacksManageGroup"],
+    ["both Claims: leaveGroup", facts("both"), "leaveGroup", null],
 
     ["Creator: manageMembers", facts("creator"), "manageMembers", null],
     ["Creator: manageContent", facts("creator"), "manageContent", null],
@@ -230,6 +232,7 @@ describe("groupAccessDenial", () => {
     ["Creator: manageRoles", facts("creator"), "manageRoles", null],
     ["Creator: changeRole", facts("creator"), changeRole(OTHER_ROLE), null],
     ["Creator: changeMemberRoles(other)", facts("creator"), changeMemberRoles(OTHER), null],
+    ["Creator: leaveGroup", facts("creator"), "leaveGroup", "viewerIsCreator"],
   ])("%s", (_label, groupFacts, capability, expected) => {
     expect(groupAccessDenial(groupFacts, capability)).toBe(expected);
   });

@@ -43,6 +43,8 @@ export type GroupCapability =
   | "manageGroupHome"
   /** Rename or delete the Group: the Creator only. */
   | "manageGroup"
+  /** End one's own membership (Leaving a Group): any Member but the Creator, who can only delete the Group. */
+  | "leaveGroup"
   /**
    * Create Roles, and see the controls for changing them: the Creator or
    * `MANAGE_MEMBER_AUTHORIZATION` (ADR-0013).
@@ -93,6 +95,7 @@ export type GroupAccessDenial =
   | "lacksReorderSetLists"
   | "lacksManageRunningOrderNotes"
   | "lacksManageGroupHome"
+  | "viewerIsCreator"
   | "targetIsSelf"
   | "targetIsCreator"
   | "roleIsHeld";
@@ -136,6 +139,9 @@ export function groupAccessDenial(facts: GroupAccessFacts, capability: GroupCapa
   }
   if (capability === "manageGroup") {
     return isCreator ? null : "lacksManageGroup";
+  }
+  if (capability === "leaveGroup") {
+    return isCreator ? "viewerIsCreator" : null;
   }
   if (capability === "manageRoles") {
     return holds(GroupClaim.MANAGE_MEMBER_AUTHORIZATION) ? null : "lacksManageMemberAuthorization";
