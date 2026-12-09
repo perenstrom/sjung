@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.0](https://github.com/perenstrom/sjung/compare/v0.4.0...v0.5.0) (2026-12-09)
+
+
+### Features
+
+* **groups:** add a Creator-only Group settings page (PER-524) ([#276](https://github.com/perenstrom/sjung/issues/276)) ([b4bd12b](https://github.com/perenstrom/sjung/commit/b4bd12bfb972cb200ab827d520af301d9f5ff391))
+* **groups:** let a Member leave a Group from Mitt konto (PER-525) ([#277](https://github.com/perenstrom/sjung/issues/277)) ([b639eaf](https://github.com/perenstrom/sjung/commit/b639eaf20fd67efcd0648eb6e5ea0401ba6dc576))
+
+
+### Bug Fixes
+
+* **player:** keep slurs and ties within each voice part's own track (PER-521) ([#272](https://github.com/perenstrom/sjung/issues/272)) ([94f065a](https://github.com/perenstrom/sjung/commit/94f065a0e1ef98905f8439ae04f904f40ecc0191))
+* **ui:** restore the gap between dialog footer buttons on wide screens (PER-522) ([#274](https://github.com/perenstrom/sjung/issues/274)) ([3436e3d](https://github.com/perenstrom/sjung/commit/3436e3d7ae59f820cf58b0321ad826a3689324a6))
+
 ## [0.4.0](https://github.com/perenstrom/sjung/compare/v0.3.1...v0.4.0) (2026-11-28)
 
 
